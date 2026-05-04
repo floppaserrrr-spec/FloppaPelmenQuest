@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Floppa Pelmen Quest</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #050515;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(to bottom, #1a0b2e, #43105a, #8c2662, #e65c40, #f6b26b);
+            overflow: hidden;
+        }
+
+        #sun {
+            position: absolute;
+            top: 35%;
+            right: 15%;
+            width: 140px;
+            height: 140px;
+            background: radial-gradient(circle, #fff7d1 10%, #ffdf6d 40%, #ff8c42 80%);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 60px #ff7b00;
+            z-index: 1;
+        }
+
+        #mountains {
+            position: absolute;
+            bottom: 150px;
+            width: 300%;
+            height: 250px;
+            z-index: 2;
+            opacity: 0.95;
+        }
+
+        .mountain-peak {
+            position: absolute;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            border-left: 120px solid transparent;
+            border-right: 120px solid transparent;
+            border-bottom: 220px solid #3c1b61;
+            transform: translateX(-50%);
+        }
+
+        .mountain-peak.tall {
+            border-bottom: 270px solid #281142;
+        }
+
+        .mountain-peak.small {
+            border-bottom: 170px solid #4d2379;
+        }
+
+        #river {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(to bottom, #bd6c37, #993b3f, #4d1d49);
+            z-index: 3;
+            overflow: hidden;
+        }
+
+        .water-wave {
+            position: absolute;
+            width: 60px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 2px;
+            animation: moveWave 6s infinite linear;
+        }
+
+        @keyframes moveWave {
+            0% {
+                transform: translateX(-100px);
+            }
+            100% {
+                transform: translateX(calc(100vw + 100px));
+            }
+        }
+
+        #floppa {
+            position: absolute;
+            width: 85px;
+            height: 85px;
+            background-image: url('Floppa.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            z-index: 10;
+        }
+
+        .turn-left {
+            transform: scaleX(-1);
+        }
+
+        .platform {
+            position: absolute;
+            background: #201133;
+            border: 2px solid #5a3d83;
+            border-radius: 6px;
+            z-index: 5;
+        }
+
+        .pelmen {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background-image: url('pelmen.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            z-index: 8;
+        }
+
+        #ui {
+            display: none;
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #fff;
+            font-family: monospace;
+            font-size: 24px;
+            background-color: rgba(0, 0, 0, 0.6);
+            padding: 10px 15px;
+            border-radius: 6px;
+            z-index: 100;
+        }
+
+        #mobile-controls {
+            display: none;
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            justify-content: space-between;
+            z-index: 250;
+            box-sizing: border-box;
+            padding: 0 30px;
+        }
+
+        .mobile-btn {
+            width: 65px;
+            height: 65px;
+            background-color: rgba(140, 38, 98, 0.7);
+            border: 2px solid #e65c40;
+            border-radius: 50%;
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: none;
+            user-select: none;
+        }
+
+        #mobile-controls-left {
+            display: flex;
+            gap: 12px;
+        }
+
+        #orientation-warning {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #050515;
+            z-index: 500;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-family: sans-serif;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        #orientation-warning h2 {
+            font-size: 40px;
+            color: #e65c40;
+            margin-bottom: 20px;
+        }
+
+        #orientation-warning p {
+            font-size: 18px;
+            color: #e0d0ff;
+            max-width: 450px;
+            line-height: 1.5;
+        }
+
+        #start-menu {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(10, 5, 25, 0.95);
+            color: white;
+            font-family: sans-serif;
+            z-index: 300;
+        }
+
+        #start-menu h1 {
+            font-size: 65px;
+            color: #ffaa33;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255, 170, 51, 0.5);
+        }
+
+        #start-menu p {
+            font-size: 20px;
+            color: #e0d0ff;
+            margin-bottom: 40px;
+            text-align: center;
+            max-width: 500px;
+            line-height: 1.5;
+        }
+
+        #start-menu button {
+            padding: 18px 40px;
+            font-size: 22px;
+            cursor: pointer;
+            background-color: #8c2662;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 0 15px rgba(140, 38, 98, 0.6);
+        }
+
+        #start-menu button:hover {
+            background-color: #b5387f;
+            transform: scale(1.05);
+        }
+
+        #game-over {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.85);
+            color: white;
+            font-family: sans-serif;
+            text-align: center;
+            padding-top: 200px;
+            z-index: 200;
+        }
+
+        #game-over h2 { font-size: 55px; margin-bottom: 20px; }
+        #game-over p { font-size: 20px; margin-bottom: 40px; }
+        #game-over button {
+            padding: 14px 28px;
+            font-size: 18px;
+            cursor: pointer;
+            background-color: #8c2662;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+        }
+        #game-over button:hover { background-color: #b5387f; }
+
+        @media (max-width: 850px) {
+            #start-menu h1 { font-size: 34px; }
+            #start-menu p { font-size: 14px; margin-bottom: 20px; }
+            #start-menu button { padding: 10px 20px; font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="sun"></div>
+    <div id="mountains"></div>
+    <div id="river"></div>
+    
+    <div id="floppa"></div>
+    <div id="ui">Пельмени: <span id="score">0</span> / 30</div>
+    
+    <div id="mobile-controls">
+        <div id="mobile-controls-left">
+            <div class="mobile-btn" id="btn-left">◀</div>
+            <div class="mobile-btn" id="btn-right">▶</div>
+        </div>
+        <div id="mobile-controls-right">
+            <div class="mobile-btn" id="btn-jump">▲</div>
+        </div>
+    </div>
+    
+    <div id="orientation-warning">
+        <h2>ПОВЕРНИТЕ ТЕЛЕФОН</h2>
+        <p>Для комфортной игры, пожалуйста, переверните устройство в горизонтальный (альбомный) режим.</p>
+    </div>
+
+    <div id="start-menu">
+        <h1>FLOPPA PELMEN QUEST</h1>
+        <p id="menu-text">Помогите Шлёпе собрать все 30 пельменей, прыгая по платформам.</p>
+        <button onclick="startGame()">ИГРАТЬ</button>
+    </div>
+
+    <div id="game-over">
+        <h2 id="end-title">ПОБЕДА!</h2>
+        <p id="end-message">Шлёпа собрал все 30 пельменей!</p>
+        <button onclick="resetGame()">Играть снова</button>
+    </div>
+</div>
+
+<script>
+    const container = document.getElementById('game-container');
+    const floppa = document.getElementById('floppa');
+    const scoreElement = document.getElementById('score');
+    const gameOverScreen = document.getElementById('game-over');
+    const startMenu = document.getElementById('start-menu');
+    const ui = document.getElementById('ui');
+    const endTitle = document.getElementById('end-title');
+    const endMessage = document.getElementById('end-message');
+    const mountains = document.getElementById('mountains');
+    const river = document.getElementById('river');
+    const menuText = document.getElementById('menu-text');
+    const mobileControls = document.getElementById('mobile-controls');
+    const orientationWarning = document.getElementById('orientation-warning');
+
+    // --- Инициализация Web Audio API ---
+    window.AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new AudioContext();
+        }
+    }
+
+    // --- Генераторы звуков ---
+    function playJumpSound() {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.15);
+
+        gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.15);
+    }
+
+    function playCollectSound() {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.12);
+
+        gainNode.gain.setValueAtTime(0.4, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.12);
+    }
+
+    function playWinSound() {
+        if (!audioCtx) return;
+        const notes = [440, 554, 659, 880];
+        notes.forEach((note, index) => {
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(note, audioCtx.currentTime + index * 0.15);
+            
+            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime + index * 0.15);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + index * 0.15 + 0.4);
+
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            osc.start(audioCtx.currentTime + index * 0.15);
+            osc.stop(audioCtx.currentTime + index * 0.15 + 0.4);
+        });
+    }
+
+    function playLoseSound() {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+        osc.frequency.linearRampToValueAtTime(110, audioCtx.currentTime + 0.4);
+
+        gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.4);
+    }
+
+    const world = {
+        width: window.innerWidth,
+        height: window.innerHeight,
+        gravity: 0.8,
+        speed: 6
+    };
+
+    const player = {
+        x: 100,
+        y: window.innerHeight - 300,
+        width: 85,
+        height: 85,
+        vx: 0,
+        vy: 0,
+        jumpPower: -18,
+        onGround: false
+    };
+
+    let isJumping = false; 
+
+    let platforms = [];
+    let pelmens = [];
+    let score = 0;
+    let gameActive = false;
+    let keys = {};
+    let worldOffset = 0;
+
+    function checkOrientation() {
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 850;
+
+        if (isMobile && window.innerHeight > window.innerWidth) {
+            orientationWarning.style.display = 'flex';
+            if (gameActive) {
+                gameActive = false;
+                mobileControls.style.display = 'none';
+            }
+        } else {
+            orientationWarning.style.display = 'none';
+            if (isMobile) {
+                menuText.textContent = "Помогите Шлёпе собрать все 30 пельменей. Используйте кнопки управления на экране.";
+                mobileControls.style.display = 'flex';
+            } else {
+                menuText.textContent = "Помогите Шлёпе собрать все 30 пельменей, прыгая по платформам. Управление: A/D или стрелки — движение, Пробел или W — прыжок.";
+                mobileControls.style.display = 'none';
+            }
+            
+            if (screen.orientation && typeof screen.orientation.lock === 'function') {
+                screen.orientation.lock('landscape').catch(() => {});
+            }
+        }
+    }
+
+    window.addEventListener('resize', checkOrientation);
+    window.addEventListener('orientationchange', checkOrientation);
+    
+    window.addEventListener('keydown', e => keys[e.code] = true);
+    window.addEventListener('keyup', e => keys[e.code] = false);
+
+    document.getElementById('btn-left').addEventListener('pointerdown', () => keys['ArrowLeft'] = true);
+    document.getElementById('btn-left').addEventListener('pointerup', () => keys['ArrowLeft'] = false);
+    document.getElementById('btn-left').addEventListener('pointerleave', () => keys['ArrowLeft'] = false);
+
+    document.getElementById('btn-right').addEventListener('pointerdown', () => keys['ArrowRight'] = true);
+    document.getElementById('btn-right').addEventListener('pointerup', () => keys['ArrowRight'] = false);
+    document.getElementById('btn-right').addEventListener('pointerleave', () => keys['ArrowRight'] = false);
+
+    document.getElementById('btn-jump').addEventListener('pointerdown', () => keys['Space'] = true);
+    document.getElementById('btn-jump').addEventListener('pointerup', () => keys['Space'] = false);
+    document.getElementById('btn-jump').addEventListener('pointerleave', () => keys['Space'] = false);
+
+    checkOrientation();
+
+    function startGame() {
+        if (window.innerHeight > window.innerWidth) {
+            alert("Пожалуйста, поверните телефон в горизонтальный режим!");
+            return;
+        }
+        
+        initAudio(); // Активируем звук
+
+        startMenu.style.display = 'none';
+        ui.style.display = 'block';
+        gameActive = true;
+
+        buildMountains();
+        createWaves();
+        createPlatforms();
+        update();
+    }
+
+    function buildMountains() {
+        const count = 35;
+        for (let i = 0; i < count; i++) {
+            const peak = document.createElement('div');
+            peak.classList.add('mountain-peak');
+            
+            const rand = Math.random();
+            if (rand < 0.3) {
+                peak.classList.add('tall');
+            } else if (rand > 0.7) {
+                peak.classList.add('small');
+            }
+            
+            const colorPalette = ['#230a3a', '#321450', '#411c63', '#2b0f45', '#5b2b80'];
+            const randomColor = colorPalette[Math.floor(Math.random() * colorPalette.length)];
+            peak.style.borderBottomColor = randomColor;
+
+            const posX = i * 150 + 100;
+            peak.style.left = posX + 'px';
+            mountains.appendChild(peak);
+        }
+    }
+
+    function createWaves() {
+        const wavesCount = 15;
+        for (let i = 0; i < wavesCount; i++) {
+            const wave = document.createElement('div');
+            wave.classList.add('water-wave');
+            wave.style.cssText = "position: absolute; width: 60px; height: 4px; background: rgba(255, 255, 255, 0.4); border-radius: 2px; animation: moveWave 6s infinite linear;";
+            
+            const randomHeight = Math.floor(Math.random() * 120) + 10;
+            const randomDelay = Math.random() * -12;
+            
+            wave.style.bottom = randomHeight + 'px';
+            wave.style.animationDelay = randomDelay + 's';
+            
+            river.appendChild(wave);
+        }
+    }
+
+    function createPlatforms() {
+        platforms.push({ x: 50, y: world.height - 200, width: 200, height: 20 });
+
+        let lastX = 250;
+        let lastY = world.height - 200;
+
+        for (let i = 0; i < 35; i++) {
+            let width = Math.random() * 100 + 100;
+            let x = lastX + (Math.random() * 80 + 70);
+            let y = lastY + (Math.random() * 160 - 80);
+            
+            y = Math.max(250, Math.min(y, world.height - 180));
+
+            const platform = { x, y, width, height: 20 };
+            platforms.push(platform);
+            createPelmensOnPlatform(platform);
+
+            lastX = x + width;
+            lastY = y;
+        }
+
+        platforms.forEach(p => {
+            const el = document.createElement('div');
+            el.classList.add('platform');
+            el.style.left = p.x + 'px';
+            el.style.top = p.y + 'px';
+            el.style.width = p.width + 'px';
+            el.style.height = p.height + 'px';
+            container.appendChild(el);
+        });
+    }
+
+    function createPelmensOnPlatform(platform) {
+        const count = Math.floor(Math.random() * 3);
+        
+        for (let i = 0; i < count; i++) {
+            const el = document.createElement('div');
+            el.classList.add('pelmen');
+            
+            const x = platform.x + (Math.random() * (platform.width - 30));
+            const y = platform.y - 35;
+            
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+            
+            container.appendChild(el);
+            pelmens.push({ x, y, width: 30, height: 30, element: el });
+        }
+    }
+
+    function update() {
+        if (!gameActive) return;
+
+        player.vy += world.gravity;
+        player.x += player.vx;
+        player.y += player.vy;
+        player.onGround = false; 
+
+        if (keys['ArrowLeft'] || keys['KeyA']) {
+            player.vx = -world.speed;
+            floppa.classList.add('turn-left');
+        } else if (keys['ArrowRight'] || keys['KeyD']) {
+            player.vx = world.speed;
+            floppa.classList.remove('turn-left');
+        } else {
+            player.vx = 0;
+        }
+
+        if ((keys['ArrowUp'] || keys['KeyW'] || keys['Space']) && !isJumping) {
+            player.vy = player.jumpPower;
+            isJumping = true;
+            playJumpSound();
+        }
+
+        for (let p of platforms) {
+            if (player.vy > 0 &&
+                player.x + player.width > p.x &&
+                player.x < p.x + p.width &&
+                player.y + player.height > p.y &&
+                player.y + player.height < p.y + p.height + player.vy
+            ) {
+                player.y = p.y - player.height;
+                player.vy = 0;
+                player.onGround = true;
+                isJumping = false; 
+            }
+        }
+
+        for (let i = pelmens.length - 1; i >= 0; i--) {
+            let pel = pelmens[i];
+            if (player.x + player.width > pel.x &&
+                player.x < pel.x + pel.width &&
+                player.y + player.height > pel.y &&
+                player.y < pel.y + pel.height
+            ) {
+                pel.element.remove();
+                pelmens.splice(i, 1);
+                score++;
+                scoreElement.textContent = score;
+
+                playCollectSound();
+                checkWin();
+            }
+        }
+
+        if (player.y > world.height) {
+            gameOver(false);
+        }
+        if (player.x < 0) player.x = 0;
+
+        if (player.x > world.width * 0.4) {
+            const shift = player.x - world.width * 0.4;
+            player.x -= shift;
+            platforms.forEach(p => p.x -= shift);
+            pelmens.forEach(pel => pel.x -= shift);
+            
+            worldOffset += shift;
+            mountains.style.transform = `translateX(${-worldOffset * 0.3}px)`;
+
+            updateVisuals(true);
+        } else {
+            updateVisuals(false);
+        }
+
+        requestAnimationFrame(update);
+    }
+
+    function updateVisuals(shiftWorld) {
+        floppa.style.left = player.x + 'px';
+        floppa.style.top = player.y + 'px';
+
+        if (shiftWorld) {
+            const pEls = document.querySelectorAll('.platform');
+            platforms.forEach((p, i) => {
+                pEls[i].style.left = p.x + 'px';
+            });
+            pelmens.forEach(pel => {
+                pel.element.style.left = pel.x + 'px';
+            });
+        }
+    }
+
+    function checkWin() {
+        if (score >= 30) {
+            gameOver(true);
+        }
+    }
+
+    function gameOver(isWin) {
+        gameActive = false;
+        gameOverScreen.style.display = 'block';
+        mobileControls.style.display = 'none';
+
+        if (isWin) {
+            endTitle.textContent = "ПОБЕДА!";
+            endTitle.style.color = "#4CAF50";
+            endMessage.textContent = "Шлёпа собрал все 30 пельменей и счастлив!";
+            playWinSound();
+        } else {
+            endTitle.textContent = "ШЛЁПА УПАЛ!";
+            endTitle.style.color = "#f44336";
+            endMessage.textContent = `Собрано пельменей: ${score} / 30. Попробуешь снова?`;
+            playLoseSound();
+        }
+    }
+
+    function resetGame() {
+        location.reload();
+    }
+</script>
+
+</body>
+</html>
